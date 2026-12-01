@@ -25,9 +25,67 @@ z-index:10;
 <body>
 
 <div id="ui">
-🌾 Yeşil Vadi 3D<br>
-WASD = Hareket<br>
+
+🌾 Yeşil Vadi 3D
+
+<hr>
+
+💰 Para:
+<span id="money">100</span>
+
+<br>
+
+🌱 Tohum:
+<span id="seeds">10</span>
+
+<br>
+
+🐟 Balık:
+<span id="fish">0</span>
+
+<br>
+
+🥕 Hasat:
+<span id="crops">0</span>
+
+<br>
+
+❤️ Dostluk:
+<span id="friendship">0</span>
+
+<br>
+
+📅 Gün:
+<span id="day">1</span>
+
+<hr>
+
+📜 Görev:
+<br>
+
+<span id="quest">
+3 balık yakala (+100₺)
+</span>
+
+<hr>
+
+WASD = Hareket
+<br>
 E = Ekim
+<br>
+F = Sulama
+<br>
+G = Hasat
+<br>
+Q = Balık Tut
+<br>
+R = Market
+<br>
+N = Yeni Gün
+<br>
+T = NPC
+
+</div>
 </div>
 
 <script type="module">
@@ -127,7 +185,26 @@ house.position.set(
 );
 
 scene.add(house);
+const shop =
+new THREE.Mesh(
 
+new THREE.BoxGeometry(
+3,3,3
+),
+
+new THREE.MeshLambertMaterial({
+color:0xcc4444
+})
+
+);
+
+shop.position.set(
+-10,
+1.5,
+0
+);
+
+scene.add(shop);
 /* GÖLET */
 
 const lake =
@@ -184,8 +261,14 @@ x,
 z
 );
 
-plot.userData.crop=false;
+plot.userData={
 
+crop:false,
+watered:false,
+growth:0,
+cropMesh:null
+
+};
 scene.add(plot);
 
 fields.push(plot);
@@ -271,7 +354,21 @@ player.position.y=1;
 scene.add(player);
 
 /* HAREKET */
+let money=100;
+let seeds=10;
+let fish=0;
+let cropsCount=0;
+let day=1;
+let friendship=0;
 
+const quest={
+completed:false
+};
+
+const inventory={
+fish:0,
+rareFish:0
+};
 const keys={};
 
 document.addEventListener(
@@ -299,7 +396,30 @@ keys[e.key.toLowerCase()]=false;
 /* EKİM */
 
 function plantCrop(){
+function getNearestField(){
 
+let nearest=null;
+let distance=2;
+
+fields.forEach(field=>{
+
+const d=
+player.position.distanceTo(
+field.position
+);
+
+if(d<distance){
+
+distance=d;
+nearest=field;
+
+}
+
+});
+
+return nearest;
+
+}
 let nearest=null;
 let distance=2;
 
