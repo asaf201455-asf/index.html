@@ -394,7 +394,33 @@ keys[e.key.toLowerCase()]=false;
 });
 
 /* EKİM */
+function harvestCrop(){
 
+const field=
+getNearestField();
+
+if(
+field &&
+field.userData.crop &&
+field.userData.growth>=3
+){
+
+money+=40;
+cropsCount++;
+
+scene.remove(
+field.userData.cropMesh
+);
+
+field.userData.crop=false;
+field.userData.growth=0;
+field.userData.cropMesh=null;
+
+updateUI();
+
+}
+
+}
 function plantCrop(){
 function getNearestField(){
 
